@@ -471,7 +471,6 @@ extern "C" BYTE* __fastcall Grid_ConstructLists(BYTE* self, void*);
 extern "C" int __fastcall TGridEdge_SetPairs(BYTE* self,void*,BYTE* first,BYTE* second);
 extern "C" double __fastcall GridCamera_PairPriority(BYTE* s, void*, BYTE* a, BYTE* b);
 extern "C" DWORD __fastcall MarineQueue_InsertWorkItem(BYTE* self, void*, BYTE* edge);
-extern "C" void Fs_Set(); KING_ALIAS("_Fs_Set", "@Vec3_SetThis@20")
 KING_VAR(int, g_fsCount, 7242a0)
 KING_VAR(BYTE*, g_fsStack, 7242a4)
 KING_VAR(float, g_fs64c258, 64c258)
@@ -561,8 +560,7 @@ static void Fs_Circle(BYTE* G, const WORD* a, const WORD* b, const WORD* c, floa
     float rc = (float)(dcx * dcx + dcy * dcy);
     if (!(r > rc))
         r = rc;
-    float t[3];
-    CallThis(Fs_Set, t, mx, my, (float)x87_sqrt(r));
+    const float t[3] = {mx, my, (float)x87_sqrt(r)};
     memcpy(out, t, 12);
 }
 
