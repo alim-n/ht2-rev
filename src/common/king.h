@@ -22,6 +22,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <windows.h>
 #include <stddef.h>
+#include "game_clock.h"
 
 #define KING_ALIAS(cname, label) __pragma(comment(linker, "/alternatename:" cname "=" label))
 // The program's data is owned by C++: the original _RDATA, _DATA and _BSS are
@@ -126,9 +127,8 @@ extern "C" int __cdecl Movie_Play(const char* name, int mode);   // carat.cpp
 extern "C" void FUN_511820(); KING_ALIAS("_FUN_511820", "_Shell_LeaveRace")    // King_LeaveGame
 extern "C" void __cdecl Replay_Open();    // carat.cpp
 
-// Milliseconds: QueryPerformanceCounter, scaled against timeGetTime once at
-// startup [FUN_603f30].
-inline double Timer_Now() { return CallC<double>(FUN_6037e0); }
+// Fractional monotonic milliseconds.
+inline double Timer_Now() { return Tsc_Now(); }
 
 // DirectInput force feedback: DISFFC_CONTINUE when on, DISFFC_PAUSE when off.
 extern "C" int __cdecl Joy_ForceFeedback(int on);     // engine.cpp

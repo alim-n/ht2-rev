@@ -270,7 +270,6 @@ extern "C" double __fastcall GridCamera_NodePriority(BYTE* s,void*,BYTE* node)
     return base*0.5f;
 }
 
-#include <mmsystem.h>
 extern "C" void __fastcall Grid_RefreshPriorities(BYTE* s);
 extern "C" int __fastcall MarineTransition_Advance(BYTE* self, void*, DWORD now);
 extern "C" void __fastcall MarineTask_ClearRegistration(BYTE* self, void*);
@@ -283,7 +282,7 @@ KING_VAR(DoneList, g_done725558, 725558)
 // [FUN_60c2b0] the grid's frame: transitions, refinement, finished transitions freed, the points' bounds, the triangles drawn
 extern "C" int __fastcall GridMesh_Frame(BYTE* s,void*)
 {
-    F(DWORD,s,48)=timeGetTime();
+    F(DWORD,s,48)=ht2::ticks_ms();
     if(F(int,s,28)) Grid_RefreshPriorities(s);
     if(F(int,s,24)) F(int,s,24)=GridMesh_Refine50(s,0);
     BYTE* out=F(BYTE*,s,4);
@@ -364,7 +363,7 @@ extern "C" void __fastcall GridMesh_Reprioritise(BYTE* s,void*)
 {
     BYTE** lists=F(BYTE**,s,36);
     F(BYTE*,s,52)=lists[0]?lists[0]:lists[1];
-    DWORD t0=timeGetTime();
+    DWORD t0=ht2::ticks_ms();
     do {
         BYTE* rec=F(BYTE*,s,52)+12;
         BYTE* cam=F(BYTE*,s,4);
@@ -403,7 +402,7 @@ extern "C" void __fastcall GridMesh_Reprioritise(BYTE* s,void*)
         }
         MarineQueue_SetDeferredPriority((BYTE*)lists,0,cur,*(DWORD*)&prio);
         F(BYTE*,s,52)=next;
-    } while(timeGetTime()-t0<1000&&F(BYTE*,s,52));
+    } while(ht2::ticks_ms()-t0<1000&&F(BYTE*,s,52));
     while((unsigned)F(WORD,s,42)<CallVirt<unsigned>(F(BYTE*,s,4),4))
         Grid_ForceSplit((BYTE*)(F(DWORD,MarineQueue_TopDeferredNode(F(BYTE*,s,36),0),40)), s);
 }

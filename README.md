@@ -1,5 +1,7 @@
 # ht2-rev
 
+**Browser driving test** — Open dist/HardTruck.html from the release archive. See [web/README.md](web/README.md) for build instructions, tests, controls and remaining porting work. The full game still requires Windows.
+
 Reverse engineering of `king.exe` from **Hard Truck 2: King of the Road** (*Дальнобойщики 2*), version `v 8.0 30.01.03`.
 
 `king.exe` is built from C++ only (`src/`); there is no assembly file left. C++ owns all the program's data. The two long x87 procedures (the helicopter step, the trailer hitch solver) are translated instruction by instruction (`tools/x87_to_c.py`) so their rounding is the original's, and `tools/x87_test` checks them against the original machine code. The statically linked MFC 4.2 is replaced by own code with the same layouts (`src/engine/mfc.cpp`), gzip 1.2.4 is C++ (`src/terrain/gzip.cpp`, `terrain_grid.cpp`; `tools/gzip_test` compares its output with an older build's), and the game runs on the modern static C runtime instead of its 1999 one (`src/engine/crt.cpp` keeps the few helpers whose results differ). The x87 helpers (`src/common/x87.cpp`) are C++ compiled with `/fp:fast`, which makes them the FPU instructions the original used. See `CONVERSION_LOG.md`.
@@ -61,3 +63,22 @@ Run the drive test after every step.
 Most calls are typed direct calls of the C++ function. About 2,300 still go through an original label (`FUN_xxxxxx`) bound with `KING_ALIAS` and the untyped `CallC`, `CallStd`, `CallThis` (`king.h`), where the caller's argument types don't yet match the callee's prototype; virtual calls use `CallVirt`. A thiscall method is an `extern "C" __fastcall` function with an unused second (EDX) parameter; callers pass 0. Data at original addresses is `KING_VAR(type, name, address)`.
 
 C++ is built with `/Zl /GS- /GR- /EHs-c-` and `/arch:IA32`; the `Makefile` names all libraries (`LIBS`, and the modern static runtime in `CRTLIBS`). The old VC6 runtime's entry points (heap, stdio, exit, errno, threads, exception handling) point at the modern runtime or at the shims in `src/engine/crt.cpp`. Converted code must not look inside a `FILE` (use `FILE_EOF`, `CRT_STREAM` from `king.h`).
+
+## Portable clock test
+
+The clock builds independently of the Windows SDK and game files. Run from
+the repository root with a native C++11 compiler or Emscripten.
+
+```sh
+c++ -std=c++11 -Isrc/common src/common/game_clock.cpp tools/clock_test/main.cpp -o clock_test
+./clock_test
+
+em++ -std=c++11 -Isrc/common src/common/game_clock.cpp tools/clock_test/main.cpp -o clock_test.html
+emrun clock_test.html
+```
+
+The browser page runs the clock tests only. Use differences within a single
+clock API. Timer_Now returns fractional milliseconds since first use, while
+ht2::ticks_ms retains the steady clock's epoch and wraps every 2^32 ms.
+Subtract ticks as unsigned 32-bit values before comparing with a timeout.
+Neither API schedules frames or yields to the browser.

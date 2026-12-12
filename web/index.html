@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hard Truck · Summit Run</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a24;color:#fff;font:15px Arial,sans-serif;overflow:hidden;user-select:none}
+canvas{width:100%;height:100%;position:absolute;touch-action:none}
+button,label{cursor:pointer;background:#101b29dc;color:white;border:1px solid #ffffff45;border-radius:8px;padding:10px 15px;font:bold 13px Arial;touch-action:none}button:hover,label:hover,button:active{background:#32475b}
+header,footer,nav{position:absolute;display:flex;align-items:center;gap:8px}
+header{top:4vh;right:3vw}footer{left:50%;transform:translateX(-50%);bottom:5vh;background:#0b1825eb;border-radius:9px;padding:13px 19px;white-space:nowrap;font-size:14px}
+kbd{font:bold 14px monospace;background:#fff3;border-radius:4px;padding:4px 6px}b{color:#ffcc73}
+aside{max-height:94vh;overflow:auto;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:28px;border-radius:16px;background:#0c1b29f7;text-align:center;max-width:94vw;width:420px;box-shadow:0 20px 60px #0006}
+h1{margin:3px 0 12px;font-style:italic}p{line-height:1.5;color:#d6e1ed}aside button{background:#ffbd55;color:#162231;margin:5px}aside button:hover{background:#ffe399}
+nav{display:none;bottom:15px;left:3vw;right:3vw}nav button{width:17vw;height:min(62px,12vh);font-size:18px}
+#garage img{max-width:100%;max-height:32vh;display:block;margin:12px auto}#garage label{display:inline-block}
+[hidden]{display:none!important}
+@media(max-height:500px){nav button{height:44px}nav{bottom:6px}header button{padding:5px}}
+@media(pointer:coarse),(max-width:760px){nav{display:flex}footer{display:none}header{top:12px;gap:3px}header button{padding:8px;font-size:12px}}
+</style></head><body>
+<canvas aria-label="Mountain pass driving test"></canvas>
+<header><button id="files">Game folder</button><button id="sound">Sound off</button><button id="pause">Pause</button></header>
+<footer id="hint"><kbd>W</kbd> Gas　<kbd>S</kbd> Brake　<kbd>A</kbd> <kbd>D</kbd> Steer　<kbd>R</kbd> Restart</footer>
+<nav><button data-key="a">◀</button><button data-key="d">▶</button><span style="flex:1"></span><button data-key="s">Brake</button><button data-key="w">Gas</button></nav>
+<aside id="panel" hidden><h1 id="title"></h1><p id="report"></p><button id="resume">Resume</button><button id="restart">Restart</button></aside>
+<aside id="garage" hidden><h1>Local game files</h1><p>Select the installed game folder to inspect the asset packs and preview a title bitmap from king.exe. The test road and truck use generated graphics. Files stay on your device.</p>
+<label>Choose folder<input type="file" id="dir" webkitdirectory multiple hidden></label>
+<p id="info"></p><select id="clusters" aria-label="B3D file" style="max-width:100%" hidden></select><p id="detail" style="overflow-wrap:anywhere"></p><img hidden alt="Local bitmap preview"><button id="back">Back to road</button></aside>
+<script>
+/*loader*/
+/*render*/
+/*drive*/
+</script></body></html>
