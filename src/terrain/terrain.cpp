@@ -263,7 +263,6 @@ extern "C" void FUN_619850(); KING_ALIAS("_FUN_619850", "@TerrainPart_Draw@12")
 extern "C" void FUN_60aad0(); KING_ALIAS("_FUN_60aad0", "_Grd_ReportError")    // reports an error code with file, line and date
 extern "C" void __fastcall Decals_Reset16(BYTE* self, void*);
 extern "C" void FUN_617100(); KING_ALIAS("_FUN_617100", "@Decals_Reset16@8")
-extern "C" __declspec(dllimport) DWORD __stdcall timeGetTime(void);
 
 extern "C" {
 
@@ -271,7 +270,7 @@ extern "C" {
 void __fastcall Terrain615670_Update(BYTE** self, void*, int frame)
 {
     if (frame == F(int, F(BYTE*, g_6cec6c, 1356), 464)) {
-        F(DWORD, self[0], 104) = timeGetTime();
+        F(DWORD, self[0], 104) = ht2::ticks_ms();
         GridMesh_Frame(self[0], 0);
     }
     CallVirt(F(BYTE*, self[0], 4), 24, self[27], frame);
@@ -445,7 +444,6 @@ extern "C" int __stdcall Terrain_Call617180(const Vec3T* a,const Vec3T* b,int c,
     return CallStd<int>(FUN_617180,&ca,&cb,c,d,e);
 }
 
-#include <mmsystem.h>
 typedef char TerrainLabel[1];
 KING_VAR(TerrainLabel, g_vtbl652f3c, 652f3c)
 KING_VAR(const float, k_zero6142f0, 64c264)
@@ -472,7 +470,7 @@ extern "C" BYTE* __fastcall TerrainView_Construct(BYTE* s, void*, int x, int y, 
         F(WORD, o, 40) = 0;
         F(int, o, 8) = 0;
         F(int, o, 60) = 0;
-        F(DWORD, o, 48) = timeGetTime();
+        F(DWORD, o, 48) = ht2::ticks_ms();
         for (int i = 68; i <= 100; i += 4) F(int, o, i) = 0;
         F(void*, o, 0) = &g_vtbl6532ec;
         F(int, o, 4) = 0;

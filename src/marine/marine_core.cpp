@@ -2,7 +2,6 @@
 #include "king.h"
 #include "x87.h"
 #include "vecmath.h"
-#include <mmsystem.h>
 #include <stdlib.h>
 #define F(type, p, off) (*(type*)((BYTE*)(p) + (off)))
 typedef char AsmLabel[1];
@@ -86,7 +85,7 @@ extern "C" void __fastcall MarineGreed_Update(BYTE* self, void*)
 {
     BYTE* list = F(BYTE*, self, 32);
     F(BYTE*, self, 40) = F(BYTE*, list, 0) ? F(BYTE*, list, 0) : F(BYTE*, list, 4);
-    DWORD start = timeGetTime();
+    DWORD start = ht2::ticks_ms();
     do {
         BYTE* node = F(BYTE*, self, 40);
         float score = (float)CallVirt<double>(F(void*, self, 4), 36,
@@ -96,7 +95,7 @@ extern "C" void __fastcall MarineGreed_Update(BYTE* self, void*)
         BYTE* next = MarineGreed_NextNode(list, node);
         MarineQueue_SetNodePriority(list, 0, node, F(DWORD, &score, 0));
         F(BYTE*, self, 40) = next;
-        if ((DWORD)(timeGetTime() - start) >= 1000)
+        if ((DWORD)(ht2::ticks_ms() - start) >= 1000)
             break;
     } while (F(BYTE*, self, 40));
     while ((unsigned)F(WORD, self, 38) < CallVirt<unsigned>(F(void*, self, 4), 8)) {
@@ -171,7 +170,7 @@ extern "C" void __fastcall MarineGreed_RemoveNode(BYTE* self, void*, BYTE* node)
 // budget starts at the last node timestamp, as in the original scheduler.
 extern "C" int __fastcall MarineGreed_RefreshPriorities(BYTE* self, void*)
 {
-    DWORD start = timeGetTime(), lastNodeTime = start;
+    DWORD start = ht2::ticks_ms(), lastNodeTime = start;
     BYTE* list = F(BYTE*, self, 32);
     if (!F(BYTE*, self, 40))
         F(BYTE*, self, 40) = F(BYTE*, list, 0) ? F(BYTE*, list, 0) : F(BYTE*, list, 4);
@@ -185,7 +184,7 @@ extern "C" int __fastcall MarineGreed_RefreshPriorities(BYTE* self, void*)
             BYTE* next = MarineGreed_NextNode(list, node);
             MarineQueue_SetNodePriority(list, 0, node, F(DWORD, &score, 0));
             F(BYTE*, self, 40) = next ? next : MarineQueue_TopNode(F(BYTE*, self, 32), 0);
-            lastNodeTime = timeGetTime();
+            lastNodeTime = ht2::ticks_ms();
         } while ((DWORD)(lastNodeTime - start) < 2);
     }
     if (!F(BYTE*, self, 44))
@@ -211,7 +210,7 @@ extern "C" int __fastcall MarineGreed_RefreshPriorities(BYTE* self, void*)
             MarineQueue_SetEdgePriority(list, 0, edge, F(DWORD, &score, 0));
             list = F(BYTE*, self, 28);
             F(BYTE*, self, 44) = next ? next : F(BYTE*, list, 0) ? F(BYTE*, list, 0) : F(BYTE*, list, 4);
-        } while ((DWORD)(timeGetTime() - lastNodeTime) < 1);
+        } while ((DWORD)(ht2::ticks_ms() - lastNodeTime) < 1);
     }
     return 1;
 }
@@ -710,7 +709,7 @@ extern "C" BYTE* __fastcall MarineMesh_Create(BYTE* self, void*, DWORD x, DWORD 
         for(unsigned i=0;i<8;++i) F(DWORD,mesh,fields[i])=0;
         F(void*,mesh,0)=g_marineMeshVtable;
         for(unsigned i=56;i<80;i+=4) F(DWORD,mesh,i)=0;
-        F(DWORD,mesh,80)=timeGetTime();
+        F(DWORD,mesh,80)=ht2::ticks_ms();
     }
     F(BYTE*,self,0)=mesh;
     F(DWORD,mesh,56)=x; F(DWORD,mesh,60)=y; F(DWORD,mesh,64)=z;
@@ -959,7 +958,7 @@ extern "C" void __fastcall MarineTask_Frame(BYTE* self, void*, DWORD first, DWOR
     DWORD time;
     if(F(DWORD,g_marineApplicationState,1300)==2)
         time=(DWORD)(__int64)F(double,g_marineRecordedState,7968);
-    else time=timeGetTime();
+    else time=ht2::ticks_ms();
     BYTE* response=F(BYTE*,F(void*,self,0),84);
     double value=((double)g_mf_64c250-g_mf_652f80)*F(float,response,32)
                   +(double)g_mf_652f80*F(float,response,28);
@@ -1176,7 +1175,7 @@ KING_VAR(float, g_mp_angularFactor, 64c304)
 KING_VAR(float, g_mp_seconds, 64c948)
 extern "C" void __fastcall MarineParticle_Start(BYTE* self,void*,const DWORD* position,const DWORD* velocity)
 {
-    DWORD now=timeGetTime();
+    DWORD now=ht2::ticks_ms();
     for(unsigned i=0;i<3;++i) F(DWORD,self,i*4)=position[i];
     for(unsigned i=0;i<3;++i) F(DWORD,self,24+i*4)=position[i];
     F(DWORD,self,12)=velocity[0];F(DWORD,self,16)=velocity[1];
@@ -1291,7 +1290,7 @@ extern "C" void __fastcall MarineParticlePool_BuildGeometry(BYTE* self,void*,DWO
 extern "C" BYTE* __fastcall MarineParticlePool_Construct(BYTE* self,void*,DWORD capacity,DWORD vertices,DWORD color,DWORD owner)
 {
     F(DWORD,self,0)=owner;F(DWORD,self,20)=capacity;F(DWORD,self,24)=vertices;
-    DWORD now=timeGetTime();
+    DWORD now=ht2::ticks_ms();
     DWORD bytes=capacity*60u;
     BYTE* particles=(BYTE*)malloc(bytes);F(BYTE*,self,12)=particles;
     for(DWORD i=0;i<bytes/4;++i) ((volatile DWORD*)particles)[i]=0;
@@ -1376,7 +1375,7 @@ KING_VAR(MarineParticleMatrix, g_mpool_restoreMatrix, 725f38)
 extern "C" void __fastcall MarineParticlePool_Render(BYTE* self,void*,BYTE* device,BYTE* event,DWORD material)
 {
     if(!g_mpool_enabled) return;
-    DWORD now=timeGetTime();
+    DWORD now=ht2::ticks_ms();
     DWORD translation[16],rotation[16],matrix[16];
     for(DWORD index=0,offset=0;index<F(DWORD,self,16);++index,offset+=60) {
         BYTE* particle=F(BYTE*,self,12)+offset;

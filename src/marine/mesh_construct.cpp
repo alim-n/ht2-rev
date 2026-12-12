@@ -3,7 +3,6 @@
 #include "x87.h"
 #include <stdlib.h>
 #include <math.h>
-#include <mmsystem.h>
 #define F(type,p,off) (*(type*)((BYTE*)(p)+(off)))
 typedef char ConstructLabel[1];
 KING_VAR(ConstructLabel, g_constructBaseVtable, 652e60)
@@ -91,7 +90,7 @@ extern "C" DWORD __fastcall MarineMesh_ConstructGrid(BYTE* self,void*,const DWOR
         F(void*,grid,0)=g_constructGridVtable;
         const unsigned zero[]={120,136,128,124,140,132,52,112};
         for(unsigned i=0;i<8;++i) F(DWORD,grid,zero[i])=0;
-        MarineGrid_BuildRandomDirections(timeGetTime()); F(DWORD,grid,200)=0;
+        MarineGrid_BuildRandomDirections(ht2::ticks_ms()); F(DWORD,grid,200)=0;
     }
     F(float,grid,160)=width; F(float,grid,164)=height;
     F(DWORD,grid,168)=center[0]; F(DWORD,grid,172)=center[1];

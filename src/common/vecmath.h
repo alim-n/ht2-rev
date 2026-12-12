@@ -5,7 +5,7 @@
 // Vectors are rows: v' = v * M, so x' = x m[0] + y m[3] + z m[6] + m[9].
 #pragma once
 
-#include "king.h"
+#include "portable_types.h"
 #include "x87.h"
 
 struct Matrix;
@@ -42,42 +42,49 @@ struct Plane {
     void Read(FILE* file);
 };
 
+#ifdef HT2_PORTABLE
+static_assert(sizeof(Vec3)==12 && sizeof(Matrix)==48 && sizeof(Plane)==16, "math layout");
+extern const Matrix g_identity;
+extern const Vec3 g_zeroVec, g_axisX, g_axisY, g_axisZ;
+#else
 KING_VAR(Matrix, g_identity, 7025f0)
 KING_VAR(Vec3, g_zeroVec, 702650)
 KING_VAR(Vec3, g_axisX, 702640)              // (1, 0, 0)
 KING_VAR(Vec3, g_axisY, 702620)              // (0, 1, 0)
 KING_VAR(Vec3, g_axisZ, 702630)              // (0, 0, 1)
 
+#endif
+
 extern "C" {
-double __cdecl Vec3_Length(const Vec3* v);
-Vec3* __cdecl Vec3_Normalized(Vec3* out, const Vec3* v);       // zero vector if shorter than 1e-5
-BOOL __cdecl Vec3_NearlyEqual(const Vec3* a, const Vec3* b);   // distance below 1e-5
-void __cdecl Vec3_ToAngles(Vec3 v, float* azimuth, float* polar);
-Vec3* __cdecl Vec3_MulMatrix(Vec3* out, const Vec3* p, const Matrix* m);
-Matrix* __cdecl Matrix_Multiply(Matrix* out, const Matrix* a, const Matrix* b);    // a * b
-Matrix* __cdecl Matrix_Translation(Matrix* out, Vec3 t);
-Matrix* __cdecl Matrix_Scale(Matrix* out, Vec3 s);
-Matrix* __cdecl Matrix_RotationX(Matrix* out, float angle);
-Matrix* __cdecl Matrix_RotationY(Matrix* out, float angle);
-Matrix* __cdecl Matrix_RotationZ(Matrix* out, float angle);
-Matrix* __cdecl Matrix_LookAt(Matrix* out, Vec3 pos, Vec3 dir, float roll);
-Matrix* __cdecl Matrix_Inverse(Matrix* out, const Matrix* m);
-void __cdecl Matrix_InverseTo(Matrix* out, const Matrix* m);
-void __cdecl Matrix_TransposeTo(Matrix* out, const Matrix* m);
-Matrix* __cdecl Matrix_Transposed(Matrix* out, const Matrix* m);
-Plane* __cdecl Plane_Transformed(Plane* out, const Plane* p, const Matrix* m);
+double HT2_CALL Vec3_Length(const Vec3* v);
+Vec3* HT2_CALL Vec3_Normalized(Vec3* out, const Vec3* v);       // zero vector if shorter than 1e-5
+BOOL HT2_CALL Vec3_NearlyEqual(const Vec3* a, const Vec3* b);   // distance below 1e-5
+void HT2_CALL Vec3_ToAngles(Vec3 v, float* azimuth, float* polar);
+Vec3* HT2_CALL Vec3_MulMatrix(Vec3* out, const Vec3* p, const Matrix* m);
+Matrix* HT2_CALL Matrix_Multiply(Matrix* out, const Matrix* a, const Matrix* b);    // a * b
+Matrix* HT2_CALL Matrix_Translation(Matrix* out, Vec3 t);
+Matrix* HT2_CALL Matrix_Scale(Matrix* out, Vec3 s);
+Matrix* HT2_CALL Matrix_RotationX(Matrix* out, float angle);
+Matrix* HT2_CALL Matrix_RotationY(Matrix* out, float angle);
+Matrix* HT2_CALL Matrix_RotationZ(Matrix* out, float angle);
+Matrix* HT2_CALL Matrix_LookAt(Matrix* out, Vec3 pos, Vec3 dir, float roll);
+Matrix* HT2_CALL Matrix_Inverse(Matrix* out, const Matrix* m);
+void HT2_CALL Matrix_InverseTo(Matrix* out, const Matrix* m);
+void HT2_CALL Matrix_TransposeTo(Matrix* out, const Matrix* m);
+Matrix* HT2_CALL Matrix_Transposed(Matrix* out, const Matrix* m);
+Plane* HT2_CALL Plane_Transformed(Plane* out, const Plane* p, const Matrix* m);
 
 // out-of-line copies of inline operators (in the address ranges of other units)
-Vec3* __cdecl Vec3_Scaled(Vec3* out, const Vec3* v, float s);
-Vec3* __cdecl Vec3_Add(Vec3* out, const Vec3* a, const Vec3* b);
-Vec3* __cdecl Vec3_Sub(Vec3* out, const Vec3* a, const Vec3* b);
-Vec3* __cdecl Vec3_Cross(Vec3* out, const Vec3* a, const Vec3* b);
-double __cdecl Vec3_Dot(const Vec3* a, const Vec3* b);
-Vec3* __cdecl Vec3_MulComponents(Vec3* out, const Vec3* a, const Vec3* b);
-Vec3* __cdecl Vec3_DivComponents(Vec3* out, const Vec3* a, const Vec3* b);
-Vec3* __cdecl Vec3_RotateBy(Vec3* out, const Vec3* v, const Matrix* m);  // rotation only
+Vec3* HT2_CALL Vec3_Scaled(Vec3* out, const Vec3* v, float s);
+Vec3* HT2_CALL Vec3_Add(Vec3* out, const Vec3* a, const Vec3* b);
+Vec3* HT2_CALL Vec3_Sub(Vec3* out, const Vec3* a, const Vec3* b);
+Vec3* HT2_CALL Vec3_Cross(Vec3* out, const Vec3* a, const Vec3* b);
+double HT2_CALL Vec3_Dot(const Vec3* a, const Vec3* b);
+Vec3* HT2_CALL Vec3_MulComponents(Vec3* out, const Vec3* a, const Vec3* b);
+Vec3* HT2_CALL Vec3_DivComponents(Vec3* out, const Vec3* a, const Vec3* b);
+Vec3* HT2_CALL Vec3_RotateBy(Vec3* out, const Vec3* v, const Matrix* m);  // rotation only
 // 3x3 helpers: the translation of the result is zero
-Matrix* __cdecl Matrix_ScaleColumns(Matrix* out, const Matrix* m, const Vec3* s);
-Matrix* __cdecl Matrix_SubRows(Matrix* out, const Matrix* a, const Matrix* b);
-Matrix* __cdecl Matrix_ScaleRows(Matrix* out, const Matrix* m, float s);
+Matrix* HT2_CALL Matrix_ScaleColumns(Matrix* out, const Matrix* m, const Vec3* s);
+Matrix* HT2_CALL Matrix_SubRows(Matrix* out, const Matrix* a, const Matrix* b);
+Matrix* HT2_CALL Matrix_ScaleRows(Matrix* out, const Matrix* m, float s);
 }

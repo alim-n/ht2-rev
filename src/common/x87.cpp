@@ -10,7 +10,9 @@
 #include <math.h>
 #include "x87.h"
 
+#ifdef _MSC_VER
 #pragma intrinsic(sqrt, sin, cos, atan2, tan, log, log10, exp, fabs)
+#endif
 
 double x87_sqrt(double x) { return sqrt(x); }
 double x87_sin(double x) { return sin(x); }

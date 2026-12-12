@@ -2482,7 +2482,6 @@ extern "C" int __cdecl Static723d38_Init(void)
 extern "C" void __fastcall CharVec_InsertRange44c220(BYTE** self, void*, BYTE* pos, BYTE* first, BYTE* last);
 extern "C" void __cdecl Music_FindFiles(const char* pattern);
 extern "C" void FUN_5ff5e0(); KING_ALIAS("_FUN_5ff5e0", "_Music_FindFiles")
-extern "C" __declspec(dllimport) DWORD __stdcall timeGetTime(void);
 KING_VAR(AsmLabel, s_q194_68321c, 68321c)
 KING_VAR(AsmLabel, s_q194_683c70, 683c70)
 KING_VAR(AsmLabel, s_q194_683c68, 683c68)
@@ -2493,7 +2492,7 @@ extern "C" int __cdecl Sce_SetRootDir(const char* dir)
 {
     DWORD a[57];
     memset(a, 0, 55 * 4);
-    DWORD mj = timeGetTime() ^ 161803398, mk = 1;
+    DWORD mj = ht2::ticks_ms() ^ 161803398, mk = 1;
     a[54] = mj;
     for (unsigned i = 0; i < 1134; i += 21) {
         unsigned d = i % 55;

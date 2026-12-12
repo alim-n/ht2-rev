@@ -7,9 +7,20 @@
 
 #include "vecmath.h"
 
+#ifdef HT2_PORTABLE
+const Matrix g_identity = {{1,0,0, 0,1,0, 0,0,1, 0,0,0}};
+const Vec3 g_zeroVec = {}, g_axisX = {1,0,0}, g_axisY = {0,1,0}, g_axisZ = {0,0,1};
+static float ReadFloat(FILE* file)
+{
+    // Binary resources contain IEEE 754 little-endian floats.
+    float result;
+    return fread(&result, sizeof(result), 1, file) == 1 ? result : 0.0f;
+}
+#else
 extern "C" float __cdecl File_ReadFloat(FILE* f);     // engine.cpp
 
 static float ReadFloat(FILE* file) { return File_ReadFloat(file); }
+#endif
 
 static double SumSquares(double x0, double y0, double z0)
 {
@@ -582,6 +593,7 @@ Matrix* Matrix_ScaleRows(Matrix* out, const Matrix* m, float s)
 }
 
 // ---------------------------------------------------------------------------
+#ifndef HT2_PORTABLE
 // Entry points for the assembly. The cdecl functions declared in vecmath.h
 // replace their labels themselves; these replace thiscall methods. The
 // operators returned a copy of the result: *this op= x; return *this.
@@ -648,3 +660,4 @@ int __fastcall Plane_Intersect(const Plane* self, void*, Vec3* hit, Vec3 p0, Vec
 }
 
 }
+#endif

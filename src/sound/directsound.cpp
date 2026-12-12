@@ -839,11 +839,10 @@ extern "C" void __fastcall Play6052b0_Destruct(BYTE* s, void*)
 extern "C" void __cdecl Play_StopAll();
 extern "C" void FUN_604290(); KING_ALIAS("_FUN_604290", "_Play_StopAll")
 extern "C" void FUN_604a60(); KING_ALIAS("_FUN_604a60", "_Mixer_Lock")
-extern "C" unsigned __int64 __rdtsc(void);
 extern "C" void __cpuid(int info[4], int leaf);
 extern "C" unsigned int __readeflags(void);
 extern "C" void __writeeflags(unsigned int v);
-#pragma intrinsic(__rdtsc, __cpuid, __readeflags, __writeeflags)
+#pragma intrinsic(__cpuid, __readeflags, __writeeflags)
 KING_VAR(BYTE*, g_q47_72412c, 72412c)
 // [$L_6043d0] under the mixer lock, stops (slot 12) and deletes each sound of the 72412c list
 extern "C" void __cdecl Play_DeleteAll(void)
@@ -869,15 +868,6 @@ extern "C" unsigned __cdecl Cpu_HasCpuid(void)
     unsigned o = (unsigned)__readeflags();
     __writeeflags(o ^ 0x200000);
     return (unsigned)__readeflags() ^ o;
-}
-// [FUN_60573b] the time stamp counter (after a serialising CPUID) into t
-extern "C" void __cdecl Cpu_ReadTsc(unsigned* t)
-{
-    int r[4];
-    __cpuid(r, 0);
-    unsigned __int64 v = __rdtsc();
-    t[0] = (unsigned)v;
-    t[1] = (unsigned)(v >> 32);
 }
 
 // ---------------------------------------------------------------------------

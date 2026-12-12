@@ -1,6 +1,4 @@
-// timer.cpp - rdtsc.cpp of the Gi\Srmidp library, rewritten from king.masm:
-// the floating point .ini helpers and the worker thread object. The
-// processor clock calibration itself stays assembly.
+// INI helpers and worker thread. The clock lives in src/common/game_clock.cpp.
 
 #include "king.h"
 
@@ -87,44 +85,6 @@ void __fastcall Thread_Destroy(BYTE* self, void*)
     CloseHandle(F(HANDLE, self, 12));
 }
 
-}
-
-// ---------------------------------------------------------------------------
-// The time stamp counter in milliseconds
-
-#include <mmsystem.h>
-
-KING_VAR(int, g_tscUncalibrated, 6843e0)       // 1 until FUN_603f30 ran
-KING_VAR(double, g_tscScale, 6843d8)           // milliseconds per tick
-KING_VAR(const double, k_2pow32, 652df0)
-extern "C" void __cdecl Cpu_ReadTsc(unsigned* t);
-extern "C" int __cdecl Tsc_Calibrate(int);
-
-// [FUN_603ec0] the time stamp counter in milliseconds (calibrated on first use)
-extern "C" double __cdecl Tsc_Now()
-{
-    if (g_tscUncalibrated) {
-        g_tscUncalibrated = 0;
-        Tsc_Calibrate(0);
-    }
-    DWORD t[2];
-    Cpu_ReadTsc((unsigned*)t);
-    return ((double)(__int64)t[1] * k_2pow32 + (double)(__int64)t[0]) * g_tscScale;
-}
-
-// [FUN_603f30] measures the ticks per millisecond over two seconds at high priority
-extern "C" int __cdecl Tsc_Calibrate(int)
-{
-    int prio = GetThreadPriority(GetCurrentThread());
-    SetThreadPriority(GetCurrentThread(), 2);
-    double t0 = Tsc_Now();
-    DWORD ms0 = timeGetTime();
-    Sleep(2000);
-    double t1 = Tsc_Now();
-    DWORD ms1 = timeGetTime();
-    g_tscScale = g_tscScale / ((t1 - t0) / ((double)(__int64)ms1 - (double)(__int64)ms0));
-    SetThreadPriority(GetCurrentThread(), prio);
-    return 0;
 }
 
 // ---------------------------------------------------------------------------

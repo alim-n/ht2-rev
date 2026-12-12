@@ -12,7 +12,11 @@
 #pragma once
 
 // noinline: a function whose double result must come back in ST(0)
+#ifdef _MSC_VER
 #define X87 __declspec(noinline) inline
+#else
+#define X87 inline
+#endif
 
 // The helpers are in x87.cpp, compiled with /fp:fast so that each is the FPU
 // instruction or chain itself. They stay real calls: the result comes back
