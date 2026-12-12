@@ -1,0 +1,28 @@
+name: Portable C++ checks
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'portable/**'
+      - '.github/workflows/portable.yml'
+permissions:
+  contents: read
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux32
+            package: g++-multilib
+          - target: wasm
+            package: emscripten
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ${{ matrix.package }}
+      - run: python3 portable/build.py services
+      - run: python3 portable/build.py ${{ matrix.target }}

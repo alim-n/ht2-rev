@@ -1,5 +1,7 @@
 # ht2-rev
 
+**Portable engine work** — See [portable/README.md](portable/README.md) for the C++ archive, headless tests and remaining platform dependencies.
+
 **Browser driving test** — Open dist/HardTruck.html from the release archive. See [web/README.md](web/README.md) for build instructions, tests, controls and remaining porting work. The full game still requires Windows.
 
 Reverse engineering of `king.exe` from **Hard Truck 2: King of the Road** (*Дальнобойщики 2*), version `v 8.0 30.01.03`.

@@ -5899,7 +5899,8 @@ void __cdecl Fx_PlaceObjects()
         BYTE* res = (BYTE*)Resources_Get((BYTE**)(g_world + 704), 0, F(int, car, 360));
         int kind = F(int, car, 360) / 1000;
         if (kind == 100 || kind == 101) {
-            BYTE m[48], t1[48], t2[48], w[48], hit[16], st[180];
+            BYTE m[48], t1[48], t2[48], w[48], hit[16];
+            float st[196 / sizeof(float)] = {};
             memcpy(m, car + 708, 48);
             BYTE* body = car + 16;
             BYTE* sm = CallThis<BYTE*>(FUN_57de90, body, t1);

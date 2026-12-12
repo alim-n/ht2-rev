@@ -2512,7 +2512,7 @@ extern "C" int __cdecl Sce_SetRootDir(const char* dir)
     char* part = 0;
     GetFullPathNameA(dir, 8192, buf, &part);
     if (part && buf[strlen(buf) - 1] != '\\')
-        strncat(buf, (const char*)s_q194_68321c, 8192);
+        strncat(buf, (const char*)s_q194_68321c, sizeof buf - strlen(buf) - 1);
     char** v = (char**)(void*)g_q47_723d38;
     v[1] = v[0];
     CharVec_InsertRange44c220((BYTE**)v, 0, (BYTE*)v[1], (BYTE*)buf, (BYTE*)(buf + strlen(buf)));

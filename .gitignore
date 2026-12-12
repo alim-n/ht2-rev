@@ -18,3 +18,4 @@ tools/x87_test/*_asm.cpp
 *.masm
 
 /dist/
+/build-portable/
