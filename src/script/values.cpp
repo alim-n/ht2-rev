@@ -1264,7 +1264,8 @@ extern "C" void FUN_409070(); KING_ALIAS("_FUN_409070", "_Str_Same")
 extern "C" void FUN_40c100(); KING_ALIAS("_FUN_40c100", "@Str_Assign@12")
 extern "C" void FUN_454580(); KING_ALIAS("_FUN_454580", "@Str_CopyConstruct@12")
 extern "C" void FUN_4a36c0(); KING_ALIAS("_FUN_4a36c0", "@SchHandle_Release@8")
-extern "C" void FUN_4bd4d0(); KING_ALIAS("_FUN_4bd4d0", "@Vec3_ZeroThis@8")
+struct Vec3;
+extern "C" Vec3* __fastcall Vec3_ZeroThis(Vec3* self, void*);
 extern "C" DWORD* __cdecl SchValue_Make10007(DWORD* out, int unused, DWORD v);
 extern "C" BYTE* __cdecl Reader_String(BYTE* out, int a, BYTE* r);
 extern "C" void FUN_4b32d0(); KING_ALIAS("_FUN_4b32d0", "_Reader_String")    // a string
@@ -1357,7 +1358,7 @@ BYTE* __cdecl Reader_Read(BYTE* out, int a, BYTE* r)
                 if (ch == 10)
                     break;
                 if (ch == 255) {
-                    CallThis(FUN_4bd4d0, out);
+                    Vec3_ZeroThis(reinterpret_cast<Vec3*>(out), 0);
                     return out;
                 }
                 Rd_Fill(r, 2);
@@ -1471,7 +1472,7 @@ BYTE* __cdecl Reader_Read(BYTE* out, int a, BYTE* r)
                         break;
                     if (Rd_Peek(r, 0) == -1) {
                         Rd_Error(r, s_rdUnterminated);
-                        CallThis(FUN_4bd4d0, out);
+                        Vec3_ZeroThis(reinterpret_cast<Vec3*>(out), 0);
                         return out;
                     }
                     SchReader_Skip(r, 0);
@@ -2022,7 +2023,7 @@ BYTE* __cdecl Reader_ListTail(BYTE* out, int a, BYTE* r)
     Rd_Fill(r, 1);
     if (Rd_Peek(r, 0) == ')') {
         Rd_Drop(r);
-        CallThis(FUN_4bd4d0, out);
+        Vec3_ZeroThis(reinterpret_cast<Vec3*>(out), 0);
         F(int, out, 0) = 0;
         F(int, out, 8) = 0;
         return out;
@@ -2150,7 +2151,7 @@ BYTE* __cdecl Reader_Char(BYTE* out, int a, BYTE* r)
     Rd_Drop(r);
     Rd_Fill(r, 1);
     DWORD ch[3];
-    CallThis(FUN_4bd4d0, ch);
+    Vec3_ZeroThis(reinterpret_cast<Vec3*>(ch), 0);
     int c = Rd_Peek(r, 0);
     if (c == 'n') {
         Rd_Fill(r, 8);
@@ -2273,7 +2274,7 @@ BYTE* __cdecl Sch_WriteListTail(BYTE* out, const BYTE* v, const BYTE* port, BYTE
             F(int, ctx, 4)--;
         }
     }
-    CallThis(FUN_4bd4d0, out);
+    Vec3_ZeroThis(reinterpret_cast<Vec3*>(out), 0);
     SchHandle_Release((void**)h, 0);
     return out;
 }

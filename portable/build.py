@@ -83,7 +83,7 @@ if args.link_check:
     sys.exit()
 exe=out/('logic.js' if wasm else 'logic')
 if wasm:
-    run(compiler,*flags,'portable/logic_test.cpp',*test,'-sENVIRONMENT=node','-sEXIT_RUNTIME=1',
+    run(compiler,*flags,'portable/logic_test.cpp',*test,'-sENVIRONMENT=node','-sEXIT_RUNTIME=1','-sWASM_ASYNC_COMPILATION=0',
         '-sERROR_ON_UNDEFINED_SYMBOLS=1','-o',exe)
     run('node',exe)
 else:
